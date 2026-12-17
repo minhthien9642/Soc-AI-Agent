@@ -1,0 +1,79 @@
+/* Overview (rewritten 02/12/2026). Self-contained "ov3-" classes. Severity colours come from --sev-*. */
+.sev-fill-p1 { background:var(--sev-1); fill:var(--sev-1); }
+.sev-fill-p2 { background:var(--sev-2); fill:var(--sev-2); }
+.sev-fill-p3 { background:var(--sev-3); fill:var(--sev-3); }
+.sev-fill-p4 { background:var(--sev-4); fill:var(--sev-4); }
+.sev-fill-neutral { background:var(--control-border); }
+
+.ov3 { display:flex; flex-direction:column; gap:14px; max-width:1640px; margin:0 auto; width:100%; min-width:0; }
+.ov3-title { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.ov3-title h2 { margin:0; font-size:20px; font-weight:650; letter-spacing:-.01em; color:var(--text); }
+.ov3-title p { margin:5px 0 0; font-size:12.5px; color:var(--muted); }
+.ov3-actions { display:flex; gap:8px; }
+
+.ov3-panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; min-width:0; }
+.ov3-panel>header { display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--border); }
+.ov3-panel>header h3 { margin:0; font-size:13.5px; font-weight:650; color:var(--text); }
+.ov3-sub { color:var(--muted); font-size:12.5px; }
+.ov3-panel>header .ov3-seg,.ov3-panel>header .ov3-link { margin-left:auto; }
+.ov3-empty { margin:0; padding:18px 16px; color:var(--muted); font-size:13px; }
+.ov3-link { padding:0; border:0; background:transparent; color:var(--accent); font-size:12.5px; font-weight:600; cursor:pointer; }
+.ov3-link:hover { text-decoration:underline; background:transparent; }
+
+.ov3-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.ov3-kpi { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:13px 16px; border:0; border-radius:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; }
+.ov3-kpi + .ov3-kpi { box-shadow:inset 1px 0 0 var(--border); }
+.ov3-kpi:hover { background:var(--hover); }
+.ov3-kpi span { font-size:12.5px; color:var(--muted); font-weight:550; }
+.ov3-kpi strong { font-size:26px; line-height:1.15; font-weight:650; font-variant-numeric:tabular-nums; }
+.ov3-kpi small { font-size:12px; color:var(--muted); }
+.ov3-kpi.is-alert span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--sev-1); vertical-align:1px; }
+
+.ov3-row { display:grid; gap:14px; align-items:start; }
+.ov3-row-main { grid-template-columns:minmax(0,2fr) minmax(300px,1fr); }
+.ov3-row-quad { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.ov3-stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+
+.ov3-seg { display:inline-flex; padding:2px; border-radius:6px; background:var(--raised); }
+.ov3-seg button { padding:4px 10px; border:0; border-radius:5px; background:transparent; color:var(--muted); font-size:12.5px; cursor:pointer; }
+.ov3-seg button.active { background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--border); }
+.ov3-chart { display:block; width:100%; height:auto; padding:12px 12px 0; box-sizing:border-box; }
+.ov3-grid { stroke:var(--border); stroke-width:1; }
+.ov3-axis { fill:var(--muted); font-size:10.5px; font-family:inherit; }
+.ov3-bar { cursor:pointer; }
+.ov3-bar:hover rect { opacity:.8; }
+.ov3-legend { list-style:none; margin:0; padding:6px 16px 12px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--text); }
+.ov3-legend li { display:inline-flex; align-items:center; gap:6px; }
+.ov3-legend i { width:9px; height:9px; border-radius:2px; }
+.ov3-legend small { color:var(--muted); font-size:11.5px; }
+
+.ov3-bars { list-style:none; margin:0; padding:8px 0; }
+.ov3-bars button { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 6px; gap:4px 10px; width:100%; padding:6px 16px; border:0; border-radius:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; font-size:13px; }
+.ov3-bars button:hover { background:var(--hover); }
+.ov3-bar-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov3-bars b { font-weight:600; font-variant-numeric:tabular-nums; }
+.ov3-track { grid-column:1/-1; display:flex; gap:1px; height:6px; border-radius:3px; overflow:hidden; min-width:4px; }
+.ov3-track i { display:block; height:100%; }
+
+.ov3-assess { list-style:none; margin:0; padding:6px 0; }
+.ov3-assess button { display:flex; align-items:center; justify-content:space-between; width:100%; padding:7px 16px; border:0; border-radius:0; background:transparent; color:var(--text); cursor:pointer; font-size:13px; }
+.ov3-assess button:hover { background:var(--hover); }
+.ov3-assess b { font-variant-numeric:tabular-nums; }
+
+.ov3-alerts,.ov3-cases { list-style:none; margin:0; padding:0; }
+.ov3-alerts li + li,.ov3-cases li + li { border-top:1px solid var(--border); }
+.ov3-alerts button { display:grid; grid-template-columns:110px minmax(0,1fr) 150px 60px; align-items:center; gap:12px; width:100%; padding:10px 16px; border:0; border-radius:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; }
+.ov3-alerts button:hover,.ov3-cases button:hover { background:var(--hover); }
+.ov3-alert-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ov3-alert-main strong { font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov3-alert-main span { color:var(--muted); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov3-alert-host { display:flex; flex-direction:column; font-size:12.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov3-alert-host small { color:var(--muted); font-family:'Fira Mono',Consolas,monospace; font-size:11.5px; }
+.ov3-alerts time { color:var(--muted); font-size:12.5px; text-align:right; }
+.ov3-cases button { display:grid; grid-template-columns:100px minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; padding:9px 16px; border:0; border-radius:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; font-size:13px; }
+.ov3-cases button>span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov3-sla { font-size:12px; text-align:right; }
+
+@media(max-width:1280px) { .ov3-row-quad { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:1080px) { .ov3-row-main { grid-template-columns:1fr; } .ov3-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .ov3-alerts button { grid-template-columns:100px minmax(0,1fr); } .ov3-alert-host,.ov3-alerts time { display:none; } }
+@media(max-width:640px) { .ov3-row-quad { grid-template-columns:1fr; } .ov3-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .ov3-kpi { box-shadow:none!important; border-bottom:1px solid var(--border); } }

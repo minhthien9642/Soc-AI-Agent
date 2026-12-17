@@ -1,0 +1,92 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1600" viewBox="0 0 1900 1600" role="img" aria-labelledby="title desc">
+<title id="title">SOC AI Agent source to analyst workflow</title>
+<desc id="desc">A conventional orthogonal flowchart showing OpenSearch detection, the findings poller, n8n intake, FastAPI and SQLite, leased workers, LangGraph decisions and tools, report validation, analyst dashboard, human review, and optional integrations.</desc>
+<defs>
+  <marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#243b53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#172b4d}.title{font-size:30px;font-weight:700}.subtitle{font-size:16px;fill:#425b76}.laneTitle{font-size:15px;font-weight:700;letter-spacing:1px;fill:#425b76}.label{font-size:17px;font-weight:700}.detail{font-size:14px;fill:#34495e}.small{font-size:12px;fill:#425b76}.step{font-size:13px;font-weight:700;fill:#425b76}.lane{fill:#fff;stroke:#aab8c6;stroke-width:1.5}.process{fill:#f7f9fb;stroke:#34495e;stroke-width:1.8}.external{fill:#fff;stroke:#34495e;stroke-width:1.8}.storage{fill:#f7f9fb;stroke:#34495e;stroke-width:1.8}.human{fill:#f5faf5;stroke:#34495e;stroke-width:1.8}.optional{fill:#fff;stroke:#63788c;stroke-width:1.5;stroke-dasharray:7 5}.conn{fill:none;stroke:#243b53;stroke-width:2;marker-end:url(#end)}.optionalConn{fill:none;stroke:#63788c;stroke-width:1.8;stroke-dasharray:7 5;marker-end:url(#end)}.rule{stroke:#d4dde5;stroke-width:1}
+  </style>
+</defs>
+<rect width="1900" height="1600" fill="#fff"/>
+<text x="65" y="58" class="title">SOC AI Agent | Source-to-analyst flow</text>
+<text x="67" y="88" class="subtitle">Left-to-right data flow; orthogonal connectors; optional services are dashed.</text>
+
+<!-- Source and detection -->
+<rect x="55" y="120" width="1790" height="230" rx="4" class="lane"/>
+<text x="78" y="151" class="laneTitle">1 · SOURCE TELEMETRY AND DETECTION</text>
+<rect x="100" y="195" width="300" height="100" rx="28" class="external"/>
+<text x="250" y="230" text-anchor="middle" class="label">Endpoint / network events</text><text x="250" y="258" text-anchor="middle" class="detail">Windows · Linux · service logs</text>
+<path d="M402 245H480" class="conn"/>
+<path d="M500 205Q620 185 740 205V285Q620 305 500 285Z" class="storage"/><path d="M500 205Q620 225 740 205M500 285Q620 305 740 285" fill="none" stroke="#34495e" stroke-width="1.6"/>
+<text x="620" y="239" text-anchor="middle" class="label">OpenSearch indices</text><text x="620" y="266" text-anchor="middle" class="detail">ECS / Wazuh-shaped records</text>
+<path d="M742 245H820" class="conn"/>
+<rect x="840" y="190" width="390" height="110" class="process"/>
+<text x="1035" y="225" text-anchor="middle" class="label">Security Analytics detection</text><text x="1035" y="254" text-anchor="middle" class="detail">Configured detectors + Sigma rules</text><text x="1035" y="278" text-anchor="middle" class="small">Detection happens before AI investigation.</text>
+<path d="M1232 245H1310" class="conn"/>
+<path d="M1330 190H1690L1730 245L1690 300H1330L1290 245Z" class="external"/>
+<text x="1510" y="238" text-anchor="middle" class="label">Security Analytics finding</text><text x="1510" y="266" text-anchor="middle" class="detail">Rule + matched source document IDs</text>
+
+<!-- Connector and intake, flow right-to-left -->
+<rect x="55" y="385" width="1790" height="270" rx="4" class="lane"/>
+<text x="78" y="416" class="laneTitle">2 · FINDING CONNECTOR AND INTAKE · FOLLOW THE ARROWS RIGHT TO LEFT</text>
+<path d="M1510 301V450H1515V478" class="conn"/><text x="1535" y="441" class="small">poll new finding</text>
+<rect x="1320" y="480" width="390" height="130" class="process"/>
+<circle cx="1345" cy="505" r="14" fill="#243b53"/><text x="1345" y="510" text-anchor="middle" fill="#fff" class="step">2</text>
+<text x="1515" y="511" text-anchor="middle" class="label">Python findings poller</text><text x="1515" y="542" text-anchor="middle" class="detail">Severity filter · fetch exact documents</text><text x="1515" y="568" text-anchor="middle" class="detail">Restore Sigma logsource constraints</text><text x="1515" y="591" text-anchor="middle" class="small">Stable ID: index + document + rule</text>
+<path d="M1318 545H1250" class="conn"/>
+<rect x="850" y="480" width="390" height="130" class="process"/>
+<circle cx="875" cy="505" r="14" fill="#243b53"/><text x="875" y="510" text-anchor="middle" fill="#fff" class="step">3</text>
+<text x="1045" y="511" text-anchor="middle" class="label">Map finding to alert envelope</text><text x="1045" y="542" text-anchor="middle" class="detail">Severity · time · host · user · process</text><text x="1045" y="568" text-anchor="middle" class="detail">Preserve rule and finding references</text><text x="1045" y="591" text-anchor="middle" class="small">source_system + source_event_id + alert</text>
+<path d="M848 545H780" class="conn"/>
+<rect x="380" y="480" width="390" height="130" class="process"/>
+<circle cx="405" cy="505" r="14" fill="#243b53"/><text x="405" y="510" text-anchor="middle" fill="#fff" class="step">4</text>
+<text x="575" y="511" text-anchor="middle" class="label">n8n webhook validation</text><text x="575" y="542" text-anchor="middle" class="detail">POST /webhook/soc-ai · header auth</text><text x="575" y="568" text-anchor="middle" class="detail">Validate payload and idempotency key</text><text x="575" y="591" text-anchor="middle" class="small">Invalid payload is rejected.</text>
+<path d="M378 545H310" class="conn"/>
+<rect x="80" y="480" width="220" height="130" class="process"/>
+<circle cx="105" cy="505" r="14" fill="#243b53"/><text x="105" y="510" text-anchor="middle" fill="#fff" class="step">5</text>
+<text x="190" y="535" text-anchor="middle" class="label">FastAPI intake</text><text x="190" y="565" text-anchor="middle" class="detail">POST /api/alerts</text><text x="190" y="591" text-anchor="middle" class="small">HTTP 202 = accepted</text>
+<path d="M190 612V725" class="conn"/><text x="208" y="690" class="small">persist before ACK</text>
+
+<!-- Runtime and LangGraph -->
+<rect x="55" y="690" width="1790" height="510" rx="4" class="lane"/>
+<text x="78" y="721" class="laneTitle">3 · DURABLE RUNTIME AND BOUNDED INVESTIGATION</text>
+<path d="M100 760Q240 735 380 760V1115Q240 1140 100 1115Z" class="storage"/><path d="M100 760Q240 785 380 760M100 1115Q240 1140 380 1115" fill="none" stroke="#34495e" stroke-width="1.6"/>
+<circle cx="125" cy="790" r="14" fill="#243b53"/><text x="125" y="795" text-anchor="middle" fill="#fff" class="step">6</text>
+<text x="240" y="808" text-anchor="middle" class="label">SQLite state</text><text x="240" y="846" text-anchor="middle" class="detail">Alert · run · case</text><text x="240" y="873" text-anchor="middle" class="detail">Evidence · trace · audit</text><line x1="125" y1="895" x2="355" y2="895" class="rule"/><text x="240" y="927" text-anchor="middle" class="detail">Deduplicate and correlate</text><text x="240" y="955" text-anchor="middle" class="detail">Persist priority queue item</text><text x="240" y="1010" text-anchor="middle" class="small">Stable source identity supports retry.</text>
+<path d="M382 930H450" class="conn"/>
+<rect x="470" y="800" width="340" height="260" class="process"/>
+<circle cx="495" cy="825" r="14" fill="#243b53"/><text x="495" y="830" text-anchor="middle" fill="#fff" class="step">7</text>
+<text x="640" y="836" text-anchor="middle" class="label">Worker scheduler</text><text x="640" y="874" text-anchor="middle" class="detail">Atomic claim + priority order</text><text x="640" y="902" text-anchor="middle" class="detail">Lease renewal + recovery</text><line x1="500" y1="923" x2="780" y2="923" class="rule"/><text x="640" y="958" text-anchor="middle" class="detail">Alert triage worker(s)</text><text x="640" y="986" text-anchor="middle" class="detail">Separate case investigation worker</text><text x="640" y="1025" text-anchor="middle" class="small">Both share bounded inference slots.</text>
+<path d="M812 930H875" class="conn"/>
+
+<!-- LangGraph boundary -->
+<rect x="895" y="755" width="910" height="405" rx="4" class="lane"/>
+<text x="920" y="787" class="laneTitle">LANGGRAPH ALERT TRIAGE</text>
+<rect x="925" y="830" width="170" height="105" class="process"/><text x="1010" y="864" text-anchor="middle" class="label">Context</text><text x="1010" y="891" text-anchor="middle" class="detail">Load alert/evidence</text><text x="1010" y="914" text-anchor="middle" class="small">Restore checkpoint</text>
+<path d="M1097 882H1120" class="conn"/>
+<rect x="1130" y="830" width="185" height="105" class="process"/><text x="1222" y="864" text-anchor="middle" class="label">Plan + decide</text><text x="1222" y="891" text-anchor="middle" class="detail">Model chooses:</text><text x="1222" y="914" text-anchor="middle" class="small">tool call or final JSON</text>
+<path d="M1317 882H1340" class="conn"/>
+<path d="M1410 820L1480 882L1410 944L1340 882Z" class="external"/><text x="1410" y="878" text-anchor="middle" class="label">Tool</text><text x="1410" y="900" text-anchor="middle" class="label">request?</text>
+<path d="M1482 882H1510" class="conn"/><text x="1487" y="867" class="small">yes</text>
+<rect x="1520" y="830" width="125" height="105" class="process"/><text x="1582" y="864" text-anchor="middle" class="label">Policy</text><text x="1582" y="891" text-anchor="middle" class="small">allowlist</text><text x="1582" y="914" text-anchor="middle" class="small">scope/budget</text>
+<path d="M1647 882H1660" class="conn"/>
+<rect x="1670" y="830" width="110" height="105" class="process"/><text x="1725" y="864" text-anchor="middle" class="label">Tool</text><text x="1725" y="891" text-anchor="middle" class="small">read-only</text><text x="1725" y="914" text-anchor="middle" class="small">evidence</text>
+<path d="M1725 937V980H1222V937" class="conn"/><text x="1450" y="972" text-anchor="middle" class="small">save observation, then decide again</text>
+<path d="M1410 946V1000H1510" class="conn"/><text x="1422" y="986" class="small">no · final</text>
+<rect x="1520" y="1000" width="260" height="105" class="process"/><text x="1650" y="1034" text-anchor="middle" class="label">Validate + report</text><text x="1650" y="1062" text-anchor="middle" class="detail">Schema + evidence references</text><text x="1650" y="1086" text-anchor="middle" class="small">Persist verdict and limitations</text>
+<path d="M1650 1107V1260H600V1325" class="conn"/>
+<path d="M1700 1107V1240H1450V1325" class="conn"/>
+
+<!-- Human and n8n outcomes -->
+<rect x="55" y="1280" width="1790" height="235" rx="4" class="lane"/>
+<text x="78" y="1311" class="laneTitle">4 · PRESENTATION, ROUTING, AND HUMAN DECISION</text>
+<rect x="300" y="1340" width="600" height="125" class="human"/>
+<text x="600" y="1376" text-anchor="middle" class="label">Analyst dashboard</text><text x="600" y="1405" text-anchor="middle" class="detail">Overview · alerts · evidence · execution · cases · assistant</text><text x="600" y="1435" text-anchor="middle" class="small">Analyst verdict is stored separately; review and audit are role controlled.</text>
+<rect x="1150" y="1340" width="600" height="125" class="process"/>
+<text x="1450" y="1376" text-anchor="middle" class="label">n8n resumes and classifies outcome</text><text x="1450" y="1405" text-anchor="middle" class="detail">Urgent · analyst queue · benign · not assessed</text><text x="1450" y="1435" text-anchor="middle" class="small">Optional Telegram notification; no automatic containment.</text>
+<text x="950" y="1490" text-anchor="middle" class="small">HTTP 202 is an intake acknowledgment. AI output is an assessment; the analyst owns the operational decision.</text>
+
+<!-- Optional integrations -->
+<rect x="55" y="1540" width="1790" height="50" class="optional"/>
+<text x="75" y="1571" class="small">Optional: OpenSearch context queries · AbuseIPDB / VirusTotal · configured model endpoint. Sample config disables OpenSearch polling; --direct bypasses n8n.</text>
+</svg>

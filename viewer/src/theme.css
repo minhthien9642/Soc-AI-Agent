@@ -1,0 +1,51 @@
+/* Canonical palette. Component styles consume these tokens in both themes. */
+:root, :root[data-theme="light"] {
+  --ground:#f4f6f9; --surface:#ffffff; --raised:#eef1f6; --floating:#ffffff;
+  --text:#1b2430; --muted:#5a6878; --border:#dfe4ea; --control-border:#c2cad4;
+  --accent:#0268bc; --selected:#e1effb; --hover:#eef2f7; --on-accent:#ffffff;
+  --danger:#bd271e; --danger-soft:#fdecec; --warning:#b65a0c; --warning-soft:#fcf1e3;
+  --good:#1e7e55; --good-soft:#e9f5ee; --info:#0268bc; --info-soft:#e1effb;
+  --edge:#8a96a5; --edge-possible:#a7b2bf; --graph-dot:#cdd4de;
+  --terminal-bg:#f1f4f8; --syntax-flag:#b65a0c; --syntax-path:#0268bc; --syntax-string:#1e7e55;
+  --shadow-card:0 1px 2px rgb(27 36 48 / .06); --shadow-floating:0 10px 30px rgb(27 36 48 / .14);
+  --canvas-mask:rgb(244 246 249 / .72);
+  color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --ground:#0d1117; --surface:#161b22; --raised:#1c222c; --floating:#20262f;
+  --text:#e6edf3; --muted:#8b98a8; --border:#2a313c; --control-border:#3c4654;
+  --accent:#36a2ef; --selected:#0f3252; --hover:#1b212b; --on-accent:#0d1117;
+  --danger:#ff7b72; --danger-soft:#2d1a1b; --warning:#e3a008; --warning-soft:#2e2410;
+  --good:#3fb950; --good-soft:#132a1b; --info:#6cb0ff; --info-soft:#16263d;
+  --edge:#7b8794; --edge-possible:#4a5563; --graph-dot:#303a46;
+  --terminal-bg:#0b0f15; --syntax-flag:#e3a008; --syntax-path:#6cb0ff; --syntax-string:#3fb950;
+  --shadow-card:0 1px 2px rgb(0 0 0 / .3); --shadow-floating:0 12px 34px rgb(0 0 0 / .5);
+  --canvas-mask:rgb(13 17 23 / .74);
+  color-scheme:dark;
+}
+:root {
+  --panel:var(--surface); --panel-raised:var(--raised); --cyan:var(--accent); --amber:var(--warning); --rose:var(--danger);
+  --c-bg:var(--ground); --c-panel:var(--surface); --c-raised:var(--raised); --c-elevated:var(--floating);
+  --c-text:var(--text); --c-muted:var(--muted); --c-border:var(--border); --c-border-bright:var(--control-border);
+  --c-accent:var(--accent); --c-accent-soft:var(--selected); --c-danger:var(--danger); --c-danger-soft:var(--danger-soft);
+  --c-warn:var(--warning); --c-warn-soft:var(--warning-soft); --c-good:var(--good); --c-good-soft:var(--good-soft);
+  font-family:'Manrope Variable','Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  font-synthesis:none; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;
+  color:var(--text); background:var(--ground);
+}
+body { color:var(--text); background:var(--ground); }
+button:hover:not(:disabled) { background:var(--hover); border-color:var(--control-border); }
+input,select,textarea { background:var(--surface); color:var(--text); border-color:var(--control-border); color-scheme:inherit; }
+::selection { background:var(--selected); color:var(--text); }
+code,pre,.analyst-literal { font-family:'Fira Mono','Cascadia Code','Cascadia Mono',Consolas,monospace; }
+time,.c-stat,.execution-summary,.node-footer,.so-distribution { font-variant-numeric:tabular-nums; }
+:root[data-theme] .soc-console button.c-button.primary { color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+:root[data-theme] .soc-console button.c-button.primary:hover:not(:disabled) { background:var(--accent); filter:brightness(.96); }
+:root[data-theme] .soc-console .case-graph-modes button.c-button.primary { background:var(--selected); color:var(--accent); border-color:var(--control-border); }
+.react-flow { --xy-background-color:var(--ground); --xy-background-pattern-dots-color:var(--graph-dot); --xy-controls-button-background-color:var(--surface); --xy-controls-button-background-color-hover:var(--hover); --xy-controls-button-color:var(--text); --xy-controls-button-border-color:var(--border); --xy-minimap-background-color:var(--surface); }
+.react-flow__controls-button { background:var(--surface); color:var(--text); fill:var(--text); border-color:var(--border); }
+.react-flow__controls-button:hover { background:var(--hover); }
+.react-flow__minimap { background:var(--surface); border:1px solid var(--border); }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
+}

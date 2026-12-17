@@ -1,0 +1,111 @@
+/* Alert detail (rewritten 02/12/2026). Self-contained "ax-" classes: no rules inherited from the old detail styles. */
+.ax { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.ax-panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; min-width:0; }
+.ax-pad { padding:14px 16px; }
+.ax-muted { color:var(--muted); }
+.ax-mono { font-family:'Fira Mono','Cascadia Mono',Consolas,monospace; font-size:12.5px; }
+.ax-panel-title { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); }
+.ax-panel-title h3 { margin:0; font-size:13.5px; font-weight:650; color:var(--text); }
+.ax-panel-title .ax-muted { font-size:12.5px; }
+.ax-panel-title b { color:var(--text); font-weight:600; }
+
+.ax-head { padding:16px 18px 0; }
+.ax-head-row { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+.ax-head-main { min-width:0; }
+.ax-head h2 { margin:0 0 10px; font-size:21px; line-height:1.3; font-weight:650; letter-spacing:-.01em; color:var(--text); overflow-wrap:anywhere; }
+.ax-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:12.5px; color:var(--muted); }
+.ax-actions { display:flex; align-items:center; gap:8px; flex:none; }
+.ax-more { position:relative; }
+.ax-more>summary { list-style:none; cursor:pointer; padding:6px 10px; border-radius:6px; border:1px solid var(--control-border); font-size:13px; color:var(--text); }
+.ax-more>summary::-webkit-details-marker { display:none; }
+.ax-more>div { position:absolute; right:0; top:calc(100% + 6px); z-index:20; display:flex; flex-direction:column; min-width:200px; padding:6px; background:var(--floating); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-floating); }
+.ax-more>div button { padding:8px 10px; border:0; border-radius:6px; background:transparent; color:var(--text); text-align:left; font-size:13px; cursor:pointer; }
+.ax-more>div button:hover { background:var(--hover); }
+.ax-tabs { display:flex; gap:2px; margin-top:12px; }
+.ax-tabs button { position:relative; padding:10px 12px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:13px; font-weight:550; cursor:pointer; }
+.ax-tabs button:hover { color:var(--text); background:transparent; }
+.ax-tabs button.active { color:var(--text); }
+.ax-tabs button.active::after { content:""; position:absolute; left:10px; right:10px; bottom:0; height:2px; background:var(--accent); }
+
+.ax-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,360px); gap:14px; align-items:start; }
+.ax-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.ax-summary { margin:0; font-size:14.5px; line-height:1.65; color:var(--text); max-width:82ch; overflow-wrap:anywhere; }
+.ax-pad h4 { margin:16px 0 6px; font-size:13px; font-weight:650; color:var(--text); }
+.ax-list { margin:0; padding-left:20px; display:grid; gap:5px; font-size:13.5px; line-height:1.5; }
+/* Model text can quote long Base64 or paths with no break point: wrap anywhere instead of widening the panel. */
+.ax-list > li { min-width:0; overflow-wrap:anywhere; }
+
+.ax-fields { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; }
+.ax-fields.is-stacked { grid-template-columns:minmax(0,1fr); gap:10px; }
+.ax-field { min-width:0; }
+.ax-field.is-wide { grid-column:1/-1; }
+.ax-field dt { margin:0 0 3px; font-size:12px; color:var(--muted); }
+.ax-field dd { margin:0; display:flex; align-items:flex-start; gap:6px; font-size:13px; color:var(--text); min-width:0; }
+.ax-field dd>span { min-width:0; overflow-wrap:anywhere; }
+.ax-copy { flex:none; display:inline-grid; place-items:center; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--muted); opacity:0; cursor:pointer; }
+.ax-field:hover .ax-copy,.ax-copy:focus-visible,.ax-command .ax-copy { opacity:1; }
+.ax-copy:hover { background:var(--hover); color:var(--text); }
+.ax-copy.is-done { color:var(--good); opacity:1; }
+.ax-command { position:relative; display:block!important; }
+.ax-command pre { margin:0; padding:10px 40px 10px 12px; border-radius:6px; background:var(--terminal-bg); border:1px solid var(--border); font-family:'Fira Mono','Cascadia Mono',Consolas,monospace; font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-all; color:var(--text); }
+.ax-command .ax-copy { position:absolute; top:6px; right:6px; }
+.ax-tags { display:flex; flex-wrap:wrap; gap:5px; }
+.ax-tags span { padding:1px 7px; border-radius:4px; background:var(--raised); font-size:12px; color:var(--text); }
+
+.ax-form { display:grid; gap:12px; }
+.ax-form label { display:grid; gap:5px; font-size:12.5px; color:var(--muted); }
+.ax-form select,.ax-form textarea { font:inherit; font-size:13.5px; color:var(--text); }
+.ax-form-actions { display:flex; gap:8px; }
+
+.ax-checks { list-style:none; margin:0; padding:0; }
+.ax-checks li + li { border-top:1px solid var(--border); }
+.ax-checks summary { display:grid; grid-template-columns:200px minmax(0,1fr) auto; gap:14px; align-items:baseline; padding:12px 16px; cursor:pointer; list-style:none; font-size:13px; }
+.ax-checks summary::-webkit-details-marker { display:none; }
+.ax-checks summary:hover { background:var(--hover); }
+.ax-checks summary strong { font-weight:600; color:var(--text); }
+.ax-checks summary span { color:var(--text); }
+.ax-checks summary time { color:var(--muted); font-size:12px; white-space:nowrap; }
+
+.ax-timeline { list-style:none; margin:0; padding:10px 16px 14px; }
+.ax-timeline li { display:grid; grid-template-columns:170px minmax(0,1fr); gap:14px; padding:8px 0; position:relative; }
+.ax-timeline li + li { border-top:1px dashed var(--border); }
+.ax-timeline time { color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; }
+.ax-timeline strong { font-size:13px; font-weight:600; color:var(--text); }
+.ax-timeline p { margin:4px 0 0; font-size:12.5px; }
+.ax-link { padding:0; border:0; background:transparent; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer; text-align:left; }
+.ax-link:hover { text-decoration:underline; background:transparent; }
+
+@media(max-width:1080px) { .ax-grid { grid-template-columns:1fr; } .ax-head-row { flex-direction:column; } }
+@media(max-width:640px) { .ax-fields { grid-template-columns:1fr; } .ax-checks summary { grid-template-columns:1fr; gap:4px; } .ax-timeline li { grid-template-columns:1fr; gap:2px; } }
+
+/* Enrichment: one line per check in the overview, readable detail in the checks tab and the pipeline. */
+.ax-context { list-style:none; margin:0; padding:0; }
+.ax-context li { display:grid; grid-template-columns:190px minmax(0,1fr) auto; gap:12px; align-items:baseline; padding:10px 16px; font-size:13px; }
+.ax-context li + li { border-top:1px solid var(--border); }
+.ax-context strong { font-weight:600; color:var(--text); }
+.ax-context span { color:var(--text); overflow-wrap:anywhere; }
+.ed { display:grid; gap:10px; font-size:13px; color:var(--text); }
+.ed p { margin:0; line-height:1.55; }
+.ed-purpose { color:var(--muted); }
+.ed-purpose b { color:var(--text); font-weight:600; }
+.ed-muted, .ed-note { color:var(--muted); }
+.ed-note { font-size:12px; }
+.ed-found { display:grid; gap:8px; }
+.ed-found:empty { display:none; }
+.ed-counts { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
+.ed-counts small { color:var(--muted); margin-right:4px; }
+.ed-counts span { padding:1px 7px; border-radius:4px; background:var(--raised); font-size:12px; }
+.ed-counts b { font-weight:650; }
+.ed-table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:6px; }
+.ed-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.ed-table th { text-align:left; font-weight:600; color:var(--muted); background:var(--raised); padding:6px 10px; white-space:nowrap; }
+.ed-table td { padding:6px 10px; border-top:1px solid var(--border); vertical-align:top; }
+.ed-table td:first-child { white-space:nowrap; }
+.ed-mono { font-family:'Fira Mono','Cascadia Mono',Consolas,monospace; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.ed-facts { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px 16px; margin:0; padding:10px 12px; border:1px solid var(--border); border-radius:6px; }
+.ed-facts dt { font-size:12px; color:var(--muted); margin-bottom:2px; }
+.ed-facts dd { margin:0; overflow-wrap:anywhere; }
+.ed-facts .is-wide { grid-column:1/-1; }
+.ed-limits summary, .ed-raw summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+.ed-limits ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:12.5px; }
+@media (max-width:760px) { .ax-context li { grid-template-columns:1fr; gap:4px; } }

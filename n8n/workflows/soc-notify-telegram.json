@@ -1,0 +1,243 @@
+{
+  "name": "SOC Notify (Telegram)",
+  "nodes": [
+    {
+      "id": "8cf8034e-c59e-5a2a-a88e-3909317bf1e7",
+      "name": "Notify Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soc-notify",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "967a2036-b3d0-5e92-9b80-65d79183194d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vUET9GjDAbhTMhIj",
+          "name": "SOC AI Ingest Local"
+        }
+      }
+    },
+    {
+      "id": "312d4d05-df8f-5c2c-bc57-73c6f9e895d4",
+      "name": "Validate Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const b = $json.body || {}; const ok = typeof b.text === 'string' && b.text.trim().length > 0 && b.text.length <= 4096; return ok ? {valid: true, text: b.text} : {valid: false, http_status: 400, response_body: {ok: false, error: 'invalid_message'}};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "dfa9af67-45fe-5ffd-8957-acbd947ecbd3",
+      "name": "Message Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "219a5ede-18d0-5a85-944e-161a518b4983",
+              "leftValue": "={{ $json.valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3d8c7624-b5f7-5976-8fb9-2a5eb9add02e",
+      "name": "Reject Message",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response_body }}",
+        "options": {
+          "responseCode": "={{ $json.http_status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "1098144a-658c-547c-a005-ce707e4504e4",
+      "name": "Send Telegram Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "-5431367619",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true,
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "QvnrN82iUngQ5Iqf",
+          "name": "SOC Telegram Bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "ed296a7a-4409-5317-bc7b-0f3853706f1a",
+      "name": "Delivery Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {if ($json.result && $json.result.message_id) return {http_status: 200, response_body: {ok: true, message_id: String($json.result.message_id)}}; const text = String(($json.error && ($json.error.message || $json.error)) || ''); const retry = /retry after (\\d+)/i.exec(text); return {http_status: 200, response_body: {ok: false, error: retry || /too many requests/i.test(text) ? 'telegram_rate_limited' : 'telegram_rejected', retry_after: retry ? Number(retry[1]) : null}};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "ea0742d9-b145-5eee-977b-2443f1d36023",
+      "name": "Return Delivery Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response_body }}",
+        "options": {
+          "responseCode": "={{ $json.http_status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Notify Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Message": {
+      "main": [
+        [
+          {
+            "node": "Message Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Delivery Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivery Result": {
+      "main": [
+        [
+          {
+            "node": "Return Delivery Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Valid?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 600,
+    "timezone": "Asia/Bangkok",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

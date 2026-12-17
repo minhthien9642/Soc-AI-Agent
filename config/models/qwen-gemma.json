@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "candidates": [
+    {
+      "id": "qwen",
+      "provider": "openai_compatible",
+      "base_url": "http://127.0.0.1:8081/v1",
+      "model": "soc-qwen",
+      "artifact": {
+        "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+        "repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+        "revision": "5ba9dff45461e5bab86959be7d585609fe9e6bc3",
+        "filename": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "quantization": "Q4_K_M",
+        "sha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+        "license": "Apache-2.0",
+        "source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+        "download_url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/5ba9dff45461e5bab86959be7d585609fe9e6bc3/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+      }
+    },
+    {
+      "id": "gemma",
+      "provider": "openai_compatible",
+      "base_url": "http://127.0.0.1:8082/v1",
+      "model": "soc-gemma",
+      "artifact": {
+        "base_model": "google/gemma-4-E4B-it",
+        "repository": "ggml-org/gemma-4-E4B-it-GGUF",
+        "revision": "a69f018d7678a2b9f5e705f8903d6fb29b9b25dc",
+        "filename": "gemma-4-E4B-it-Q4_0.gguf",
+        "size_bytes": 4590807392,
+        "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
+        "quantization": "Q4_0",
+        "license": "Apache-2.0",
+        "source_url": "https://huggingface.co/google/gemma-4-E4B-it",
+        "publisher_url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF",
+        "download_url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/a69f018d7678a2b9f5e705f8903d6fb29b9b25dc/gemma-4-E4B-it-Q4_0.gguf",
+        "scope": "Text-only SOC L1 evaluation; no vision/audio projector or speculative draft model downloaded"
+      }
+    }
+  ],
+  "budget": {
+    "max_rounds": 6,
+    "max_tool_attempts": 5,
+    "request_timeout": 120,
+    "run_deadline": 600,
+    "max_prompt_chars": 16000,
+    "model_context_tokens": 8192,
+    "output_max_tokens": 1800
+  }
+}

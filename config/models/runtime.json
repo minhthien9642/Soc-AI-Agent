@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "runtime": "llama.cpp",
+  "stable_release": "v0.7.0",
+  "binary_release": "b11669",
+  "revision": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+  "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v0.7.0",
+  "assets_url": "https://github.com/ggml-org/llama.cpp/releases/expanded_assets/b11669",
+  "install_directory": ".cache/model-runtime/llama-b11669-cuda12.4",
+  "download_directory": ".cache/model-runtime/downloads",
+  "model_directory": "data/models/local-trial",
+  "server_directory": "data/model-evaluation/server",
+  "artifacts": [
+    {
+      "filename": "llama-b11669-bin-win-cuda-12.4-x64.zip",
+      "download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b11669/llama-b11669-bin-win-cuda-12.4-x64.zip",
+      "sha256": "c2da1f73ed176ae093ac5aceb978a7b167a16113f6d74c6789eeaee2135cb8dc",
+      "published_size": "254 MB as displayed by GitHub; exact byte count not verified"
+    },
+    {
+      "filename": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b11669/cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+      "published_size": "373 MB as displayed by GitHub; exact byte count not verified"
+    }
+  ],
+  "launch": {
+    "host": "127.0.0.1",
+    "port": 8081,
+    "context_tokens": 8192,
+    "parallel": 1,
+    "gpu_layers": 99,
+    "batch_size": 256,
+    "ubatch_size": 128,
+    "threads": 8,
+    "cache_ram_mib": 0
+  }
+}

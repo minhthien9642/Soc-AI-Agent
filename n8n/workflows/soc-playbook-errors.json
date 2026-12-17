@@ -1,0 +1,92 @@
+{
+  "name": "SOC Playbook Errors",
+  "nodes": [
+    {
+      "id": "9c914a40-a5ff-59c5-8eb7-66d36f2eed6b",
+      "name": "Playbook Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f3b35b40-9199-5639-8bc8-12454df7b6c8",
+      "name": "Compose Error Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const e = $json.execution || {}; const w = $json.workflow || {}; return {text: ['<b>SOC playbook lỗi</b>', 'Workflow: ' + esc(w.name), 'Node: ' + esc(e.lastNodeExecuted), 'Lỗi: ' + esc((e.error && e.error.message) || 'unknown').slice(0, 500), 'Execution: ' + esc(e.id)].join('\\n')};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "c1f9ad6f-e9aa-5d4d-836c-0e1c75bf86e0",
+      "name": "Send Error to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "-5431367619",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true,
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "QvnrN82iUngQ5Iqf",
+          "name": "SOC Telegram Bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Playbook Failed": {
+      "main": [
+        [
+          {
+            "node": "Compose Error Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Error Message": {
+      "main": [
+        [
+          {
+            "node": "Send Error to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 600,
+    "timezone": "Asia/Bangkok",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidates": [
+    {
+      "id": "qwen",
+      "provider": "openai_compatible",
+      "base_url": "http://127.0.0.1:8081/v1",
+      "model": "soc-qwen",
+      "artifact": {
+        "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+        "repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+        "revision": "5ba9dff45461e5bab86959be7d585609fe9e6bc3",
+        "filename": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        "quantization": "Q4_K_M",
+        "sha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+        "license": "Apache-2.0",
+        "source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+        "download_url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/5ba9dff45461e5bab86959be7d585609fe9e6bc3/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+      }
+    },
+    {
+      "id": "tini",
+      "provider": "openai_compatible",
+      "base_url": "http://127.0.0.1:8081/v1",
+      "model": "soc-tini",
+      "artifact": {
+        "model": "iselabvn/Tini-Cybersec-8B-A1B",
+        "base_model": "LiquidAI/LFM2.5-8B-A1B",
+        "repository": "bartowski/iselabvn_Tini-Cybersec-8B-A1B-GGUF",
+        "revision": "c7baaacda4ff775912d9ea9b1abf47c1e11c0aa8",
+        "filename": "iselabvn_Tini-Cybersec-8B-A1B-Q4_K_M.gguf",
+        "quantization": "Q4_K_M",
+        "sha256": "a4d427e16ddb5a031dff6536e04dcc0e9b3bc915b4df652b60d63de836217704",
+        "license": "Tini card declares Apache-2.0; upstream LFM Open License v1.0; discrepancy unresolved",
+        "source_url": "https://huggingface.co/iselabvn/Tini-Cybersec-8B-A1B",
+        "upstream_license_url": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B/blob/main/LICENSE",
+        "download_url": "https://huggingface.co/bartowski/iselabvn_Tini-Cybersec-8B-A1B-GGUF/resolve/c7baaacda4ff775912d9ea9b1abf47c1e11c0aa8/iselabvn_Tini-Cybersec-8B-A1B-Q4_K_M.gguf"
+      }
+    }
+  ],
+  "budget": {
+    "max_rounds": 6,
+    "max_tool_attempts": 5,
+    "request_timeout": 120,
+    "run_deadline": 600,
+    "max_prompt_chars": 16000,
+    "model_context_tokens": 8192,
+    "output_max_tokens": 1800
+  }
+}

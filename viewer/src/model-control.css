@@ -1,0 +1,11 @@
+.soc-model-control{position:relative;min-width:0;font-size:12px}
+.soc-model-trigger{display:flex;align-items:center;gap:7px;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:6px;padding:7px 9px;min-height:32px;font-size:11px;white-space:nowrap}
+.soc-model-trigger:hover{background:var(--raised);color:var(--text)}
+.soc-model-trigger>svg{transform:rotate(90deg)}
+.soc-model-dot{width:5px;height:5px;background:var(--muted);border-radius:50%}.soc-model-dot.is-loading{background:var(--warning)}
+.soc-model-popover{position:absolute;right:0;top:calc(100% + 10px);width:340px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 28px #0002;z-index:55;max-height:calc(100dvh - 85px);overflow:auto}
+.soc-model-content{padding:18px;max-width:650px}.soc-model-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}.soc-model-heading strong{font-size:14px;font-weight:600;display:block;color:var(--text)}.soc-model-heading small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.soc-model-current{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:16px;font-size:11px;color:var(--muted)}.soc-model-current strong{font-size:12px;color:var(--text);font-weight:550}.soc-model-current>span:last-child{margin-left:auto}
+.soc-model-content form{display:grid;gap:12px}.soc-model-content label{display:grid;gap:5px;font-size:12px;color:var(--muted)}.soc-model-content select{width:100%}.soc-model-content form>.c-button{justify-self:start}.soc-model-content p{font-size:12px;line-height:1.6;color:var(--muted);margin:10px 0}.soc-model-content .soc-model-error{color:var(--danger);background:var(--danger-soft);padding:9px 10px;border-radius:5px}.soc-model-content .soc-model-scope{font-size:11px;margin:16px 0 0;border-top:1px solid var(--border);padding-top:12px}
+@media(max-width:1080px){.soc-model-trigger>span:nth-child(2){max-width:85px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:760px){.soc-model-trigger>span:nth-child(2){display:none}.soc-model-trigger{padding:6px}.soc-model-popover{position:fixed;top:60px;right:12px}.soc-console .c-top-user{gap:2px}}

@@ -1,0 +1,1165 @@
+{
+  "name": "SOC Alert Triage Playbook",
+  "nodes": [
+    {
+      "id": "c74751df-ee42-5272-849c-b924b5612d35",
+      "name": "Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soc-ai",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "d203bf73-325c-5fcf-8332-8786ca6b6f2a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vUET9GjDAbhTMhIj",
+          "name": "SOC AI Ingest Local"
+        }
+      }
+    },
+    {
+      "id": "99c14ea5-e29e-50d1-a939-9e6d9e1e4ca0",
+      "name": "Validate Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst reject = message => ({valid: false, http_status: 400, response_body: {error: 'invalid_alert', message}});\nlet body = $json.body;\nif (object(body) && body.operation === 'ingest' && object(body.payload)) body = body.payload;\nif (!object(body)) return reject('JSON body must be an object.');\nif (typeof body.source_system !== 'string' || !/^[A-Za-z0-9_.:-]{1,100}$/.test(body.source_system)) return reject('source_system is required.');\nif (!object(body.alert) || !Object.keys(body.alert).length) return reject('alert must be a non-empty object.');\nif (body.source_event_id !== undefined && (typeof body.source_event_id !== 'string' || !body.source_event_id.trim() || body.source_event_id.length > 256)) return reject('Invalid source_event_id.');\nconst key = ($json.headers || {})['idempotency-key'];\nif (key !== undefined && (typeof key !== 'string' || !key.trim() || key.length > 200 || /[\\x00-\\x1f\\x7f]/.test(key))) return reject('Invalid Idempotency-Key.');\nconst envelope = {source_system: body.source_system, alert: body.alert};\nif (body.source_event_id !== undefined) envelope.source_event_id = body.source_event_id;\nreturn {valid: true, envelope, idempotency_key: key || null};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "a047de2e-2f08-5c78-a144-c4a77b2ab688",
+      "name": "Alert Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "831d40a1-8912-5e7c-94ed-ba560be7ec2c",
+              "leftValue": "={{ $json.valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "49da77ca-e016-5148-bb24-5665ea570145",
+      "name": "Reject Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response_body }}",
+        "options": {
+          "responseCode": "={{ $json.http_status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "1243f7dc-585d-5ab2-9ead-68a871d4124b",
+      "name": "Store Alert in SOC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/alerts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify(Object.assign({'X-SOC-Enrichment': 'external'}, $json.idempotency_key ? {'Idempotency-Key': $json.idempotency_key} : {})) }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.envelope) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sm20ssY11RDxJ68Y",
+          "name": "SOC AI Backend Local"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "37275969-fe54-5ee7-8062-ff3fed2504e9",
+      "name": "Check Intake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const status = Number($json.statusCode), b = $json.body, uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nif (!Number.isInteger(status)) return {accepted: false, http_status: 502, response_body: {error: 'runtime_unavailable', message: 'SOC runtime could not be reached; retry the same alert.'}};\nif (status < 200 || status >= 300) return {accepted: false, http_status: status >= 500 ? 502 : status, response_body: (b && typeof b === 'object') ? b : {error: 'runtime_rejected'}};\nconst valid = status === 202 && b && ['run_id', 'alert_id', 'case_id'].every(k => typeof b[k] === 'string' && uuid.test(b[k]))\n  && typeof b.duplicate === 'boolean' && ['p1', 'p2', 'p3', 'p4'].includes(b.priority)\n  && b.enrichment && Array.isArray(b.enrichment.lookups);\nif (!valid) return {accepted: false, http_status: 502, response_body: {error: 'invalid_runtime_ack', message: 'The runtime did not return a valid acknowledgement; retry the same alert.'}};\nreturn {accepted: true, run_id: b.run_id, alert_id: b.alert_id, case_id: b.case_id, priority: b.priority,\n  analysis_status: b.analysis_status, duplicate: b.duplicate, lookups: b.enrichment.lookups};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "dfd41d2e-86f7-5e4a-8fcd-12d29baff45c",
+      "name": "Intake Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10817bbf-5a14-587e-87d3-3068a89efe96",
+              "leftValue": "={{ $json.accepted === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "10fe87d7-7e75-5911-9dde-4beccf669abf",
+      "name": "Return Intake Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response_body }}",
+        "options": {
+          "responseCode": "={{ $json.http_status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "0a5473f8-1e3e-57ed-a34f-cd941b1f36d1",
+      "name": "Acknowledge Alert",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {run_id: $json.run_id, alert_id: $json.alert_id, case_id: $json.case_id, priority: $json.priority, analysis_status: $json.analysis_status, duplicate: $json.duplicate} }}",
+        "options": {
+          "responseCode": 202,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "e061f829-9d98-54e2-81a1-86db3a24c83f",
+      "name": "New Alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3b310369-a7f0-564b-b65d-b154e809d6b1",
+              "leftValue": "={{ $json.duplicate === false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "89839ffe-5950-5779-bd1c-7303dd8d4a37",
+      "name": "Already Processed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        480
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ecdb3b0d-b2f3-54a9-bde9-ab5c9f664b12",
+      "name": "Plan TI Lookups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const lookups = ($json.lookups || []).filter(item => item && typeof item.indicator === 'string');\nreturn {run_id: $json.run_id,\n  ip_lookups: lookups.filter(item => item.provider === 'abuseipdb'),\n  hash_lookups: lookups.filter(item => item.provider === 'virustotal'),\n  results: []};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "beab70ec-fde9-5a21-acdd-c610c3b48a9e",
+      "name": "Has Public IP?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d334d8d1-9b6d-56ed-977c-bb93599e7e0c",
+              "leftValue": "={{ $json.ip_lookups.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9406790b-e070-5adf-988e-91573ccd2428",
+      "name": "Split IP Lookups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $json.ip_lookups.map(item => ({json: {indicator: item.indicator}}));"
+      }
+    },
+    {
+      "id": "c17722e2-8332-52bf-8300-266e9f37f085",
+      "name": "AbuseIPDB Check IP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.abuseipdb.com/api/v2/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        },
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify({ipAddress: $json.indicator, maxAgeInDays: 30}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "qpCojGfz69tmxv3b",
+          "name": "SOC AbuseIPDB"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "9d00d757-e168-531f-a941-19b0f01617b8",
+      "name": "Collect IP Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const plan = $('Plan TI Lookups').first().json; const asked = $('Split IP Lookups').all(); const results = $input.all().map((item, index) => ({provider: 'abuseipdb', indicator: asked[index].json.indicator, http_status: Number.isInteger(item.json.statusCode) ? item.json.statusCode : null, body: item.json.body || null})); return [{json: Object.assign({}, plan, {results})}];"
+      }
+    },
+    {
+      "id": "f5f2d9a5-5e33-58a8-bfd8-08efb293f5f0",
+      "name": "Has File Hash?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc101bb4-b767-5266-aec8-74d05413c28f",
+              "leftValue": "={{ $json.hash_lookups.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ac6bb743-3f0b-556c-b18f-ea24cf583986",
+      "name": "Split Hash Lookups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $json.hash_lookups.map(item => ({json: {indicator: item.indicator}}));"
+      }
+    },
+    {
+      "id": "addc7a02-e3b4-5f73-b492-ac121d9410d5",
+      "name": "VirusTotal File Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://www.virustotal.com/api/v3/files/' + encodeURIComponent($json.indicator) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 15000
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "bmfwmRkHCDsGEROk",
+          "name": "SOC VirusTotal"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "80e19bc2-cf7c-5769-b4de-9aa22a0d9c05",
+      "name": "Collect Hash Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const before = $('Has File Hash?').first().json; const asked = $('Split Hash Lookups').all(); const added = $input.all().map((item, index) => ({provider: 'virustotal', indicator: asked[index].json.indicator, http_status: Number.isInteger(item.json.statusCode) ? item.json.statusCode : null, body: item.json.body || null})); return [{json: Object.assign({}, before, {results: (before.results || []).concat(added)})}];"
+      }
+    },
+    {
+      "id": "d90ed121-1f74-5439-a0ac-02a7a4ce4fa5",
+      "name": "Send TI Results to SOC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3740,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://127.0.0.1:8000/api/runs/' + $('Check Intake').first().json.run_id + '/enrichment' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({results: $json.results, callback_url: $execution.resumeUrl}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sm20ssY11RDxJ68Y",
+          "name": "SOC AI Backend Local"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "4f527a36-9b2f-520b-92c6-9d6899b67e37",
+      "name": "Wait for AI Verdict",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3960,
+        300
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "incomingAuthentication": "basicAuth",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 3,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "webhookId": "3226ff43-a3fb-5294-a082-ef30429ef401",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "EbSurJjTro5rrN3i",
+          "name": "SOC AI Verdict Callback"
+        }
+      }
+    },
+    {
+      "id": "e3688fa7-8129-5d54-8af9-75dd06273111",
+      "name": "Classify Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((item, index) => { const $json = item.json; const out = (() => {const o = $json.body || {};\nconst notice = o.notification || {};\nlet route, reason;\nif (!o.ready) { route = 'not_assessed'; reason = 'AI triage did not report back within the wait limit'; }\nelse if (o.status === 'failed' || !o.ai_verdict) { route = 'not_assessed'; reason = 'AI triage failed: ' + (o.error_code || 'unknown'); }\nelse if (o.ai_verdict === 'malicious' || (['p1', 'p2'].includes(o.effective_priority || o.rule_priority) && o.ai_verdict !== 'benign')) { route = 'urgent'; reason = 'Malicious, or unresolved at Critical/High priority after AI triage'; }\nelse if (o.ai_verdict === 'benign') { route = 'benign'; reason = 'Benign with verified legitimate context'; }\nelse { route = 'analyst_queue'; reason = 'Needs analyst verification'; }\nreturn {route, reason, run_id: $('Check Intake').first().json.run_id, ai_verdict: o.ai_verdict || null,\n  effective_priority: o.effective_priority || null, title: o.title || null,\n  notify: notice.notify === true && (route === 'urgent' || route === 'not_assessed'),\n  notify_reason: notice.reason || null, text: notice.text || null};})(); return {json: out, pairedItem: {item: index}}; });"
+      }
+    },
+    {
+      "id": "2df5cd58-f745-5922-9a1c-9e914afb2dd8",
+      "name": "Route by Classification",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4620,
+        300
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "32a515e6-dd64-518a-8c70-47423f3f1614",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "urgent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Urgent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8d75fc05-d7f9-5f44-a1c4-8496bc901fa4",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "analyst_queue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Analyst queue"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c0895abe-c327-5016-842c-4380423b0910",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "benign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Benign"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "404deb2e-c0cd-5923-9be1-ee4d8382df91",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "not_assessed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Not assessed"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bdc656ca-3d6a-51a2-9bc1-bdef109f9444",
+      "name": "Notification Due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4840,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "681f0fd6-3553-55d6-8d30-b7e3fde16820",
+              "leftValue": "={{ $json.notify === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2320f8f8-864f-5f08-9069-a4f65c626848",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5060,
+        60
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "-5431367619",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true,
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "QvnrN82iUngQ5Iqf",
+          "name": "SOC Telegram Bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "83702d1f-14e4-572e-b802-c78928e21bbd",
+      "name": "Record Playbook Route",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5280,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://127.0.0.1:8000/api/runs/' + $('Check Intake').first().json.run_id + '/playbook' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({route: $('Classify Alert').first().json.route, notified: !!($json.result && $json.result.message_id), message_id: ($json.result && $json.result.message_id) ? String($json.result.message_id) : null, error: $json.error ? 'telegram_send_failed' : null}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sm20ssY11RDxJ68Y",
+          "name": "SOC AI Backend Local"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Alert": {
+      "main": [
+        [
+          {
+            "node": "Alert Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Alert in SOC": {
+      "main": [
+        [
+          {
+            "node": "Check Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Intake": {
+      "main": [
+        [
+          {
+            "node": "Intake Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Alert": {
+      "main": [
+        [
+          {
+            "node": "New Alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan TI Lookups": {
+      "main": [
+        [
+          {
+            "node": "Has Public IP?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split IP Lookups": {
+      "main": [
+        [
+          {
+            "node": "AbuseIPDB Check IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AbuseIPDB Check IP": {
+      "main": [
+        [
+          {
+            "node": "Collect IP Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect IP Results": {
+      "main": [
+        [
+          {
+            "node": "Has File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Hash Lookups": {
+      "main": [
+        [
+          {
+            "node": "VirusTotal File Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VirusTotal File Report": {
+      "main": [
+        [
+          {
+            "node": "Collect Hash Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Hash Results": {
+      "main": [
+        [
+          {
+            "node": "Send TI Results to SOC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send TI Results to SOC": {
+      "main": [
+        [
+          {
+            "node": "Wait for AI Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for AI Verdict": {
+      "main": [
+        [
+          {
+            "node": "Classify Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Alert": {
+      "main": [
+        [
+          {
+            "node": "Route by Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Alert": {
+      "main": [
+        [
+          {
+            "node": "Record Playbook Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Valid?": {
+      "main": [
+        [
+          {
+            "node": "Store Alert in SOC",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Intake Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Alert?": {
+      "main": [
+        [
+          {
+            "node": "Plan TI Lookups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Public IP?": {
+      "main": [
+        [
+          {
+            "node": "Split IP Lookups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has File Hash?": {
+      "main": [
+        [
+          {
+            "node": "Split Hash Lookups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send TI Results to SOC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notification Due?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Playbook Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Classification": {
+      "main": [
+        [
+          {
+            "node": "Notification Due?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Playbook Route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Playbook Route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notification Due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": -1,
+    "timezone": "Asia/Bangkok",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "0tEKcSanznQcZPfY"
+  }
+}
